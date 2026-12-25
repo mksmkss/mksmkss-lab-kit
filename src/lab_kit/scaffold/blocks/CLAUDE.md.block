@@ -9,6 +9,8 @@
 - **デバイス**: `from lab_kit import get_device` で MPS > CUDA > CPU を自動選択する。
 - **ノートブック**: marimo(`.py`)で書き、`.ipynb` は新しく作らない。書き方は marimo 公式の `marimo-notebook` Skill に従う。既存の `.ipynb` は `uv run lab-kit to-marimo` で変換する。
 - **フォルダ構成**: データは `data/{raw,interim,processed}/`、実験の成果物(図・表)は `results/<実験名>/`、ノートブックは `notebooks/`(marimo の `.py`)、再利用するコードは `src/`、重い処理は `scripts/`。`temp/` は作らない。図を `data/` と `results/` の両方に置かない。
+- **実験コードの先頭の docstring**: 実験を行うスクリプト・ノートブックの先頭に、(1) 何を確かめるか(対応する Discussion・issue の番号)、(2) 手順(1・2・3)、(3) 実行コマンドを書く。再現の確認(過去の結果と一致するか)ができるものは、それも書く。コードと記録(Discussion)を結びつけるため。
+- **長い実験の回し方**: `scripts/_run_template.sh` をコピーして使い、ログを `logs/<実験名>/` に残す。後続の処理は、前の処理の終了コードをログで確かめてから始める。
 - **既存の関数を更新するとき**は、名前を変えずに出力する。
 - **決定の記録**: 方針・設定・データ・評価・手法を決めたら、`discussion-plan` Skill で Discussion に、背景・根拠・検討した代替案とともに残す。実装に移るときは issue を作り、コミットメッセージに `Refs #N` を書く。コメントを足したら、本文の「現時点のまとめ」を必ず書き直す(フックが確認する)。
 - **結果の説明**は `explain-results` Skill の型(何をしたくて → 計算 → 値 → 意味)で、**結果の報告**は `result-graphs` Skill で図にして残す。

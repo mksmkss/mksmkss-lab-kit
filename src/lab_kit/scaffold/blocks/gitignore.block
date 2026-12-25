@@ -17,6 +17,7 @@ data/**
 !**/*_metadata.yaml
 
 # 環境・生成物
+logs/
 .env
 .venv/
 __pycache__/

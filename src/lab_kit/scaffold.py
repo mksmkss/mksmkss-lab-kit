@@ -33,6 +33,7 @@ MANAGED_BLOCKS = {
 SINGLE_FILES = {
     ".env.example": "env.example",
     "notebooks/_template.py": "notebook_template.py",
+    "scripts/_run_template.sh": "run_experiment.sh",
 }
 
 # `.claude/settings.json` に登録するフック。command に HOOK_MARK を含むものを lab-kit の項目とみなす
