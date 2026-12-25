@@ -250,3 +250,44 @@ def test_broken_settings_is_not_touched(project):
     report = scaffold.run(project, mode="init")
     assert (project / ".claude" / "settings.json").read_text(encoding="utf-8") == "{not json"
     assert any(a == "warn" and "settings.json" in p for a, p, _ in report.entries)
+
+
+def _mcp(project):
+    return json.loads((project / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+
+
+def test_mcp_is_not_created_without_arxiv(project):
+    scaffold.run(project, mode="init")
+    assert not (project / ".mcp.json").exists()
+
+
+def test_init_arxiv_merges_and_is_idempotent(project):
+    other = {"command": "echo"}
+    (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"o": other}}), encoding="utf-8")
+    scaffold.run(project, mode="init", arxiv=True)
+    assert _mcp(project) == {"o": other, "arxiv": scaffold.ARXIV_ENTRY}
+    before = tree_hashes(project)
+    scaffold.run(project, mode="init", arxiv=True)
+    scaffold.run(project, mode="update")
+    assert tree_hashes(project) == before
+
+
+def test_update_refreshes_only_unedited_arxiv_entry(project, monkeypatch):
+    scaffold.run(project, mode="init", arxiv=True)
+    newer = {**scaffold.ARXIV_ENTRY, "args": ["-c", "newer"]}
+    monkeypatch.setattr(scaffold, "ARXIV_ENTRY", newer)
+    scaffold.run(project, mode="update")
+    assert _mcp(project)["arxiv"] == newer
+
+    path = project / ".mcp.json"
+    path.write_text(json.dumps({"mcpServers": {"arxiv": {"command": "mine"}}}), encoding="utf-8")
+    report = scaffold.run(project, mode="update")
+    assert _mcp(project)["arxiv"] == {"command": "mine"}
+    assert report.count("warn") == 1
+
+
+def test_update_does_not_restore_removed_arxiv_entry(project):
+    scaffold.run(project, mode="init", arxiv=True)
+    (project / ".mcp.json").write_text('{"mcpServers": {}}', encoding="utf-8")
+    scaffold.run(project, mode="update")
+    assert _mcp(project) == {}
