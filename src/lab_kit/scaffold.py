@@ -7,6 +7,7 @@
 - 内容が違うファイルは上書きせず、横に `*.lab-kit.new` を置いて差分を見せる。
 - `.gitignore` と `CLAUDE.md` は、`lab-kit:begin` 〜 `lab-kit:end` の管理ブロックだけを追記・更新する。
 - `.claude/settings.json` は、lab-kit のフックの項目だけを足す・更新する。他の設定には触らない。
+- `.mcp.json` は `--arxiv` のときだけ、`mcpServers.arxiv` の項目を足す。他のサーバーには触らない。
 - `update` は、前回配ったときから変更されていないファイルだけを更新する。
 """
 
@@ -46,6 +47,19 @@ HOOK_EVENTS = {
 }
 SETTINGS_PATH = Path(".claude") / "settings.json"
 
+# arXiv の MCP サーバー(`--arxiv` のときだけ `.mcp.json` に登録する)
+# 配布元: https://github.com/blazickjp/arxiv-mcp-server 。版は固定する
+ARXIV_PACKAGE = "arxiv-mcp-server@0.8.2"
+MCP_PATH = Path(".mcp.json")
+ARXIV_KEY = ".mcp.json#arxiv"  # manifest に、配った項目のハッシュを残すキー
+# 保存先は data/raw/arxiv。CLAUDE_PROJECT_DIR はサーバー側の環境にだけあるので、sh で展開する
+# (`${...}` と書くと、Claude Code が起動前に自分の環境で展開してしまう)
+ARXIV_COMMAND = (
+    f"exec uvx --python 3.11 {ARXIV_PACKAGE} "
+    '--storage-path "$(printenv CLAUDE_PROJECT_DIR || pwd)/data/raw/arxiv"'
+)
+ARXIV_ENTRY = {"type": "stdio", "command": "sh", "args": ["-c", ARXIV_COMMAND]}
+
 # 空フォルダを git に残すための .gitkeep
 KEEP_DIRS = ["data/raw", "data/interim", "data/processed", "results"]
 
@@ -75,6 +89,9 @@ class Report:
             "hooks-add": "フック追加",
             "hooks-update": "フック更新",
             "hooks-skip": "フック変更なし",
+            "mcp-add": "MCP 追加",
+            "mcp-update": "MCP 更新",
+            "mcp-skip": "MCP 変更なし",
             "warn": "注意",
         }
         prefix = "[dry-run] " if dry_run else ""
@@ -301,6 +318,59 @@ def _sync_settings(root: Path, mode: str, dry_run: bool, report: Report):
         report.add("hooks-skip", dest, note)
 
 
+def _entry_hash(entry) -> str:
+    return _sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+
+
+def _sync_mcp(
+    root: Path, mode: str, dry_run: bool, report: Report, manifest_files: dict, add: bool
+):
+    """`.mcp.json` の arxiv の項目を足す・更新する。`add` か、前回配っていれば対象。"""
+    old_hash = _load_manifest(root)["files"].get(ARXIV_KEY)
+    if not add and old_hash is None:
+        return
+
+    dest = MCP_PATH.as_posix()
+    target = root / MCP_PATH
+    config = {}
+    if target.exists():
+        try:
+            config = json.loads(target.read_text(encoding="utf-8") or "{}")
+        except json.JSONDecodeError:
+            config = None
+        if not isinstance(config, dict) or not isinstance(config.get("mcpServers", {}), dict):
+            report.add("warn", dest, "読めないか、想定と違う形です。arxiv を登録できませんでした")
+            if old_hash:
+                manifest_files[ARXIV_KEY] = old_hash
+            return
+
+    servers = config.setdefault("mcpServers", {})
+    current = servers.get("arxiv")
+
+    if current == ARXIV_ENTRY:
+        report.add("mcp-skip", dest)
+        manifest_files[ARXIV_KEY] = _entry_hash(ARXIV_ENTRY)
+        return
+
+    if current is None:
+        if not add:
+            return  # 利用者が消した項目は、戻さない
+        action = "mcp-add"
+    elif mode == "update" and _entry_hash(current) == old_hash:
+        action = "mcp-update"
+    else:
+        report.add("warn", dest, "arxiv の項目が配布版と違うため、変えません")
+        if old_hash:
+            manifest_files[ARXIV_KEY] = old_hash
+        return
+
+    servers["arxiv"] = ARXIV_ENTRY
+    report.add(action, dest, f"arxiv ({ARXIV_PACKAGE})")
+    manifest_files[ARXIV_KEY] = _entry_hash(ARXIV_ENTRY)
+    if not dry_run:
+        target.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def _link_agents(root: Path, dry_run: bool, report: Report):
     """.agents/skills/<name> から .claude/skills/<name> へのシンボリックリンクを作る。"""
     skills_dir = SCAFFOLD_DIR / "skills"
@@ -316,7 +386,9 @@ def _link_agents(root: Path, dry_run: bool, report: Report):
             os.symlink(f"../../.claude/skills/{skill.name}", link)
 
 
-def run(root, mode: str = "init", dry_run: bool = False, agents: bool = False) -> Report:
+def run(
+    root, mode: str = "init", dry_run: bool = False, agents: bool = False, arxiv: bool = False
+) -> Report:
     """
     足場を配る。
 
@@ -331,6 +403,8 @@ def run(root, mode: str = "init", dry_run: bool = False, agents: bool = False) -
         True なら、何もせず予定だけ表示する
     agents : bool
         True なら `.agents/skills/` にもリンクを作る
+    arxiv : bool
+        True なら `.mcp.json` に arXiv の MCP サーバーを登録する
     """
     if mode not in {"init", "update"}:
         raise ValueError("mode は 'init' か 'update' です")
@@ -347,6 +421,7 @@ def run(root, mode: str = "init", dry_run: bool = False, agents: bool = False) -
     _sync_files(root, mode, dry_run, report, manifest_files)
     _sync_blocks(root, mode, dry_run, report)
     _sync_settings(root, mode, dry_run, report)
+    _sync_mcp(root, mode, dry_run, report, manifest_files, add=arxiv)
     if agents:
         _link_agents(root, dry_run, report)
 

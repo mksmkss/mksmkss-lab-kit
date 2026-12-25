@@ -11,7 +11,9 @@ def _cmd_init(args) -> int:
     from lab_kit import scaffold
 
     root = Path(args.dir).resolve()
-    report = scaffold.run(root, mode="init", dry_run=args.dry_run, agents=args.agents)
+    report = scaffold.run(
+        root, mode="init", dry_run=args.dry_run, agents=args.agents, arxiv=args.arxiv
+    )
     report.print(args.dry_run)
     print()
     if report.count("conflict"):
@@ -38,7 +40,9 @@ def _cmd_update(args) -> int:
     from lab_kit import scaffold
 
     root = Path(args.dir).resolve()
-    report = scaffold.run(root, mode="update", dry_run=args.dry_run, agents=args.agents)
+    report = scaffold.run(
+        root, mode="update", dry_run=args.dry_run, agents=args.agents, arxiv=args.arxiv
+    )
     report.print(args.dry_run)
     if report.count("conflict"):
         print(
@@ -88,6 +92,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"lab-kit {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    arxiv_help = ".mcp.json に arXiv の MCP サーバーを登録する(論文は data/raw/arxiv)"
+
     def add_dir(p, help_text="対象のプロジェクトのルート(既定: いまのフォルダ)"):
         p.add_argument("--dir", default=".", help=help_text)
 
@@ -97,6 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_dir(p_init)
     p_init.add_argument("--dry-run", action="store_true", help="何もせず、予定だけ表示する")
     p_init.add_argument("--agents", action="store_true", help=".agents/skills/ にもリンクを作る")
+    p_init.add_argument("--arxiv", action="store_true", help=arxiv_help)
     p_init.set_defaults(func=_cmd_init)
 
     p_update = sub.add_parser(
@@ -105,6 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_dir(p_update)
     p_update.add_argument("--dry-run", action="store_true", help="何もせず、予定だけ表示する")
     p_update.add_argument("--agents", action="store_true", help=".agents/skills/ にもリンクを作る")
+    p_update.add_argument("--arxiv", action="store_true", help=arxiv_help)
     p_update.set_defaults(func=_cmd_update)
 
     p_labels = sub.add_parser("labels", help="実装 issue 用の GitHub ラベルを作る(無いものだけ)")
