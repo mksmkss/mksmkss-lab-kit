@@ -64,7 +64,7 @@ Claude Code に「この種類の作業は、こうやって進める」と教�
 | フック | `summary_guard` | issue・Discussion にコメントしたら、本文のまとめを直すまで Claude のターンを終わらせない(`.claude/settings.json` に登録) |
 | Python | `lab_kit` | メタ情報つき保存・読込・系譜、`project_root` / `data_path` / `results_path`、`get_device`、`lab_kit.viz`(日本語フォント、PNG 保存) |
 | コマンド | `lab-kit` | `init` `update` `labels` `doctor` `to-marimo` `lineage` |
-| 雛形 | — | `CLAUDE.md` と `.gitignore` のブロック、`.env.example`、marimo テンプレート、`data/` `results/` |
+| 雛形 | — | `CLAUDE.md` と `.gitignore` のブロック、`.env.example`、marimo テンプレート、長い実験をログつきで回す `scripts/_run_template.sh`、`data/` `results/` |
 
 Skill どうしの関係:
 

@@ -40,6 +40,7 @@ def test_init_on_empty_project_creates_everything(project):
         assert (project / ".claude" / "skills" / skill / "SKILL.md").exists()
     assert (project / ".env.example").exists()
     assert (project / "notebooks" / "_template.py").exists()
+    assert (project / "scripts" / "_run_template.sh").exists()
     assert (project / "data" / "raw" / ".gitkeep").exists()
     assert (project / "results" / ".gitkeep").exists()
     assert "lab-kit:begin" in (project / "CLAUDE.md").read_text(encoding="utf-8")
