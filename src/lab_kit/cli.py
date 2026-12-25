@@ -107,7 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_update.add_argument("--agents", action="store_true", help=".agents/skills/ にもリンクを作る")
     p_update.set_defaults(func=_cmd_update)
 
-    p_labels = sub.add_parser("labels", help="decision-log 用の GitHub ラベルを作る(無いものだけ)")
+    p_labels = sub.add_parser("labels", help="実装 issue 用の GitHub ラベルを作る(無いものだけ)")
     p_labels.add_argument(
         "--kinds",
         default=None,

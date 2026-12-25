@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lab-kit"
 version = "0.1.0"
-description = "研究用の共通道具(メタ情報付き保存・系譜の可視化・日本語対応plotly)と、decision-log などの Skill を既存リポジトリに入れる"
+description = "研究用の共通道具(メタ情報付き保存・系譜の可視化・日本語対応plotly)と、discussion-plan などの Skill を既存リポジトリに入れる"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

@@ -39,14 +39,14 @@ description: Use whenever an experiment or diagnostic produces results to report
 - 作った PNG を `Read` で開いて、目で確認する。よくある不具合: 不要な注釈、x軸の範囲が広すぎる、第2軸が分かれていない、凡例・題が切れている、日本語が □ になっている。直してから残す。
 - 軸の意味が、図だけで読める(軸名・単位・対数軸かどうか)。
 
-## issue に載せる(`decision-log` を使っている場合)
+## Discussion・issue に載せる(`discussion-plan` を使っている場合)
 1. PNG だけをコミットして push する(CSV・HTML は `.gitignore`)。コミットはユーザーの許可を得る。他の未コミット分を混ぜない。
 2. issue のコメントには、**commit sha 固定**の URL で貼る。
    `![題](https://github.com/<owner>/<repo>/blob/<commit sha>/<PNGのパス>?raw=true)`
    `<owner>/<repo>` は `gh repo view --json nameWithOwner --jq .nameWithOwner` で取得する。
    **`HEAD` やブランチ名を URL に使わない。** `HEAD` は既定ブランチを指すので、作業ブランチにしかない PNG は表示されない。完全な sha は `git rev-parse <commit>` で取る。
 3. 図の直下に、図の読み方を1行(細線・太線・破線が何か)書く。表も併記する。
-4. 結果の説明は `explain-results` の型、決定の記録は `decision-log` の型に従う。
+4. 結果の説明は `explain-results` の型、決定の記録は `discussion-plan` の型に従う。
 5. 投稿後、画像が表示されるかをユーザーに確認してもらう。
 6. 公開リポジトリでは、元データの内容が写っていないか確認してから貼る。
 

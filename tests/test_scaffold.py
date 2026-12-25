@@ -26,7 +26,7 @@ def project(tmp_path):
 
 
 EXPECTED_SKILLS = [
-    "decision-log",
+    "discussion-plan",
     "explain-results",
     "lab-adopt",
     "research-direction",
@@ -73,7 +73,7 @@ def test_init_keeps_existing_claude_md_and_gitignore(project):
 
 def test_init_does_not_overwrite_conflicting_file(project):
     (project / ".env.example").write_text("MY_OWN=1\n", encoding="utf-8")
-    skill = project / ".claude" / "skills" / "decision-log"
+    skill = project / ".claude" / "skills" / "discussion-plan"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("自分で書いた Skill\n", encoding="utf-8")
 
@@ -130,7 +130,7 @@ def test_gitignore_block_semantics(project):
 
 def test_agents_links(project):
     scaffold.run(project, mode="init", agents=True)
-    link = project / ".agents" / "skills" / "decision-log"
+    link = project / ".agents" / "skills" / "discussion-plan"
     assert link.is_symlink()
     assert (link / "SKILL.md").exists()
 
@@ -151,8 +151,8 @@ def test_update_refreshes_unmodified_and_keeps_modified(project, fake_scaffold):
     edited = project / ".claude" / "skills" / "explain-results" / "SKILL.md"
     edited.write_text(edited.read_text(encoding="utf-8") + "\n自分の追記\n", encoding="utf-8")
 
-    # 配布側が decision-log と explain-results を更新した
-    (fake_scaffold / "skills" / "decision-log" / "SKILL.md").write_text(
+    # 配布側が discussion-plan と explain-results を更新した
+    (fake_scaffold / "skills" / "discussion-plan" / "SKILL.md").write_text(
         "新しい版\n", encoding="utf-8"
     )
     explain_src = fake_scaffold / "skills" / "explain-results" / "SKILL.md"
@@ -162,7 +162,7 @@ def test_update_refreshes_unmodified_and_keeps_modified(project, fake_scaffold):
 
     report = scaffold.run(project, mode="update")
 
-    decision = project / ".claude" / "skills" / "decision-log" / "SKILL.md"
+    decision = project / ".claude" / "skills" / "discussion-plan" / "SKILL.md"
     assert decision.read_text(encoding="utf-8") == "新しい版\n"
     assert "自分の追記" in edited.read_text(encoding="utf-8")
     assert "配布側の追記" not in edited.read_text(encoding="utf-8")

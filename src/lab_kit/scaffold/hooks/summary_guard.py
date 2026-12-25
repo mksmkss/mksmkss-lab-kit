@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-issue のまとめ(本文)を、コメントのたびに必ず更新させる Claude Code のフック。
+issue・Discussion のまとめ(本文)を、コメントのたびに必ず更新させる Claude Code のフック。
 
 lab-kit が `.claude/hooks/summary_guard.py` に置き、`.claude/settings.json` に登録する。
 標準ライブラリだけで動く(プロジェクトの環境に依存しない)。
@@ -216,7 +216,7 @@ def _describe(pending: dict) -> str:
 
 def _rule() -> str:
     return (
-        "`decision-log` Skill の「まとめの型」に従い、本文の先頭の「現時点のまとめ」を、"
+        "`discussion-plan` Skill の「まとめの型」に従い、本文の先頭の「現時点のまとめ」を、"
         "いま足したコメントの内容まで反映して書き直してください(最新の本文を取得してから直す。"
         "更新前のまとめは <details> に残す。「最終更新」の日付と、反映したコメントへのリンクを書く)。"
         "書き換えは `gh issue edit <N> --body-file <file>` で行うと、この確認が外れます。"
@@ -278,7 +278,7 @@ def on_stop(event: dict):
     print(json.dumps({
         "decision": "block",
         "reason": (
-            f"issue にコメントを足しましたが、本文のまとめが未更新です: {_describe(state['pending'])}。"
+            f"issue・Discussion にコメントを足しましたが、本文のまとめが未更新です: {_describe(state['pending'])}。"
             + _rule()
             + " gh が使えないなど、更新できない場合は、その理由をユーザーに伝えてください。"
         ),
