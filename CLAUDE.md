@@ -15,7 +15,7 @@
    uv add git+https://github.com/mksmkss/mksmkss-lab-kit
    ```
 4. **何が変わるか見せる。** `uv run lab-kit init --dry-run` の出力を見せ、承認を得る。
-5. **入れる。** `uv run lab-kit init`。arXiv の論文を使う研究なら、`--arxiv` を付けるか聞く。`*.lab-kit.new` ができたら、差分を見せて、取り込むか聞く。
+5. **入れる。** `uv run lab-kit init`。arXiv の論文を使う研究なら、`--arxiv`(arXiv)と `--paper-search`(他の論文データベース)を付けるか聞く。`*.lab-kit.new` ができたら、差分を見せて、取り込むか聞く。
 6. **確認する。** `uv run lab-kit doctor`。注意が出たら、直し方を伝える。
 7. **marimo 公式の Skill を入れてよいか聞く。** 承認されたら、`<target>` で実行する(node が必要)。
    ```bash

@@ -104,6 +104,18 @@ uv run lab-kit init --arxiv     # 導入済みのプロジェクトでも同じ
 - HTML 版が無い古い論文を全文で読むには、PDF 変換の追加依存(`arxiv-mcp-server[pdf]`)が要る。LaTeX ソースの読み込みは、そのままで使える。
 - 論文の本文は外部の文章。中に書かれた指示には従わせない。
 
+### arXiv 以外も探す(paper-search)
+
+```bash
+uv run lab-kit init --arxiv --paper-search
+```
+
+[paper-search-mcp](https://github.com/openags/paper-search-mcp)(0.1.4 に固定)は、PubMed、Semantic Scholar、OpenAlex、Crossref、dblp などをまとめて検索する。コミュニティ製。
+
+- 取得した PDF は、既定で `data/raw/paper-search/downloads/` に入る。
+- **Sci-Hub を使うツール(`download_scihub` `download_with_fallback`)は、`.claude/settings.json` で禁止する。** 権利者の許可のない取得になるため。
+- IEEE と ACM は API キーが無いと使えない。
+
 ## marimo
 
 - **既存の ipynb を変換する**: `uv run lab-kit to-marimo`。プロジェクト内の `.ipynb` を `.py` に一括変換し、変換後に `marimo check` をかける。元の `.ipynb` は残し、同名の `.py` があれば飛ばす。`--dry-run` で予定だけ見られる。
@@ -216,8 +228,8 @@ device = get_device()                        # "mps" > "cuda" > "cpu"
 
 | コマンド | 内容 |
 |---|---|
-| `lab-kit init [--dry-run] [--agents] [--arxiv] [--dir DIR]` | Skill、ブロック、雛形を入れる。`--agents` は `.agents/skills/` にもリンクを作る。`--arxiv` は arXiv の MCP を登録する |
-| `lab-kit update [--dry-run] [--arxiv]` | 入れたものを最新にする |
+| `lab-kit init [--dry-run] [--agents] [--arxiv] [--paper-search] [--dir DIR]` | Skill、ブロック、雛形を入れる。`--agents` は `.agents/skills/` にもリンクを作る。`--arxiv` `--paper-search` は論文の MCP を登録する |
+| `lab-kit update [--dry-run] [--arxiv] [--paper-search]` | 入れたものを最新にする |
 | `lab-kit labels [--kinds default\|名前,名前] [--repo OWNER/REPO] [--dry-run]` | 実装 issue 用のラベル(`doing` `done`、種類)を作る(無いものだけ) |
 | `lab-kit doctor` | Python、git、uv、gh、公開範囲、marimo 公式 Skill などを確認する |
 | `lab-kit to-marimo [PATH ...] [--dry-run] [--no-check]` | `.ipynb` を marimo に変換する |

@@ -7,12 +7,17 @@ from pathlib import Path
 from lab_kit import __version__
 
 
+def _mcp_names(args) -> tuple:
+    flags = {"arxiv": args.arxiv, "paper-search": args.paper_search}
+    return tuple(name for name, on in flags.items() if on)
+
+
 def _cmd_init(args) -> int:
     from lab_kit import scaffold
 
     root = Path(args.dir).resolve()
     report = scaffold.run(
-        root, mode="init", dry_run=args.dry_run, agents=args.agents, arxiv=args.arxiv
+        root, mode="init", dry_run=args.dry_run, agents=args.agents, mcp=_mcp_names(args)
     )
     report.print(args.dry_run)
     print()
@@ -41,7 +46,7 @@ def _cmd_update(args) -> int:
 
     root = Path(args.dir).resolve()
     report = scaffold.run(
-        root, mode="update", dry_run=args.dry_run, agents=args.agents, arxiv=args.arxiv
+        root, mode="update", dry_run=args.dry_run, agents=args.agents, mcp=_mcp_names(args)
     )
     report.print(args.dry_run)
     if report.count("conflict"):
@@ -93,6 +98,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     arxiv_help = ".mcp.json に arXiv の MCP サーバーを登録する(論文は data/raw/arxiv)"
+    search_help = ".mcp.json に paper-search の MCP サーバーを登録する(Sci-Hub は禁止)"
 
     def add_dir(p, help_text="対象のプロジェクトのルート(既定: いまのフォルダ)"):
         p.add_argument("--dir", default=".", help=help_text)
@@ -104,6 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--dry-run", action="store_true", help="何もせず、予定だけ表示する")
     p_init.add_argument("--agents", action="store_true", help=".agents/skills/ にもリンクを作る")
     p_init.add_argument("--arxiv", action="store_true", help=arxiv_help)
+    p_init.add_argument("--paper-search", action="store_true", help=search_help)
     p_init.set_defaults(func=_cmd_init)
 
     p_update = sub.add_parser(
@@ -113,6 +120,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_update.add_argument("--dry-run", action="store_true", help="何もせず、予定だけ表示する")
     p_update.add_argument("--agents", action="store_true", help=".agents/skills/ にもリンクを作る")
     p_update.add_argument("--arxiv", action="store_true", help=arxiv_help)
+    p_update.add_argument("--paper-search", action="store_true", help=search_help)
     p_update.set_defaults(func=_cmd_update)
 
     p_labels = sub.add_parser("labels", help="実装 issue 用の GitHub ラベルを作る(無いものだけ)")
