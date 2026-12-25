@@ -48,7 +48,7 @@ description: Use when deciding what experiment or method change to try next, whe
 
 - **リークなし**: 学習やハイパーパラメータの選択に、評価用の正解を使わない。使った分析は、余地の見積もりとして区別する。
 - 比べる値は、同じ条件のものにする。
-- 決まったことは、背景・根拠・検討した代替案とともに、`decision-log` で issue に残す。
+- 決まったことは、背景・根拠・検討した代替案とともに、`discussion-plan` で Discussion に残す。
 - `docs/research-direction.md` の「守ること」も、同じ重みで守る。
 
 ## 書く手伝い
@@ -61,7 +61,7 @@ description: Use when deciding what experiment or method change to try next, whe
    3. 条件・制約: 実務や論文の設定、使えるデータ、前提。
    4. 守ること: 研究室や分野の決まり、避けたいこと(リークなど)。
 2. 下書きを見せ、直しを受けてから、`docs/research-direction.md` に保存する。ユーザーが答えていない項目は、推測で埋めず「〈未記入〉」のままにする。
-3. 決まった内容は、`decision-log` で issue に残すことを勧める。
+3. 決まった内容は、`discussion-plan` で Discussion に残すことを勧める。
 
 雛形:
 

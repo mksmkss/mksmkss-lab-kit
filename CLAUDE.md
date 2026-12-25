@@ -21,7 +21,7 @@
    ```bash
    npx skills add marimo-team/skills --agent claude-code --skill jupyter-to-marimo --skill marimo-notebook
    ```
-8. **GitHub のラベル。** `decision-log` を使うなら、`uv run lab-kit labels --dry-run` を見せ、承認を得て `uv run lab-kit labels` を実行する(`gh auth status` が通っていること)。
+8. **GitHub のラベル。** `discussion-plan` で実装 issue を使うなら、`uv run lab-kit labels --dry-run` を見せ、承認を得て `uv run lab-kit labels` を実行する(`gh auth status` が通っていること)。
 9. **既存の Jupyter があれば、marimo に変換する案を出す。** `uv run lab-kit to-marimo --dry-run` を見せ、承認を得てから変換する。
 10. **既存コードの移行は、`lab-adopt` Skill で行う。** 導入先で Claude を開き直して頼むよう、案内する(Skill は次のセッションから読み込まれる)。
 

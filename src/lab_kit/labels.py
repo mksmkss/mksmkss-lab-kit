@@ -1,16 +1,15 @@
-"""`lab-kit labels`: decision-log が使う GitHub ラベルを作る（無いものだけ）。"""
+"""`lab-kit labels`: 実装段階の issue で使う GitHub ラベルを作る（無いものだけ）。
+
+考え中の記録は Discussion(`discussion-plan`)に残すので、ラベルは、実装に移した issue の段階(doing / done)と種類だけにする。"""
 
 import shutil
 import subprocess
 
 # (名前, 色, 説明)
 STAGE_LABELS = [
-    ("idea", "FBCA04", "考え中。方針が未確定"),
-    ("decided", "1D76DB", "方針が固まり、実装の直前"),
     ("doing", "F9A03F", "実装・実験中"),
     ("done", "0E8A16", "完了"),
 ]
-MEETING_LABEL = ("meeting", "8957E5", "先生・共同研究者との相談の記録")
 DEFAULT_KIND_LABELS = [
     ("experiment", "C5DEF5", "実験・評価の結果を扱う"),
     ("method", "BFD4F2", "手法・モデルの変更"),
@@ -27,7 +26,7 @@ def run_gh(args: list) -> subprocess.CompletedProcess:
 
 def wanted_labels(kinds) -> list:
     """作りたいラベルの一覧。kinds は None / "default" / カンマ区切りの名前。"""
-    labels = [*STAGE_LABELS, MEETING_LABEL]
+    labels = [*STAGE_LABELS]
     if kinds:
         known = {name: (name, color, desc) for name, color, desc in DEFAULT_KIND_LABELS}
         names = (

@@ -49,23 +49,31 @@ def check(root) -> list:
             (
                 WARN,
                 "gh",
-                "見つかりません。decision-log(issue に残す機能)に必要です。https://cli.github.com/",
+                "見つかりません。discussion-plan(Discussion に残す機能)に必要です。https://cli.github.com/",
             )
         )
     else:
         auth = _run(["gh", "auth", "status"])
         if auth.returncode == 0:
             results.append((OK, "gh", "ログイン済みです"))
-            repo = _run(["gh", "repo", "view", "--json", "nameWithOwner,visibility"])
+            repo = _run(["gh", "repo", "view", "--json", "nameWithOwner,visibility,hasDiscussionsEnabled"])
             if repo.returncode == 0:
                 info = json.loads(repo.stdout)
                 visibility = info.get("visibility", "")
                 note = f"{info.get('nameWithOwner')} ({visibility})"
                 if visibility == "PUBLIC":
-                    note += " 公開リポジトリです。相談の記録(meeting)は作らないでください"
+                    note += " 公開リポジトリです。相談の記録は作らないでください"
                     results.append((WARN, "GitHub", note))
                 else:
                     results.append((OK, "GitHub", note))
+                if info.get("hasDiscussionsEnabled") is False:
+                    results.append(
+                        (
+                            WARN,
+                            "Discussions",
+                            "無効です。`gh repo edit --enable-discussions` で有効にします(discussion-plan に必要)",
+                        )
+                    )
             else:
                 results.append(
                     (WARN, "GitHub", "このフォルダに対応する GitHub リポジトリが見つかりません")
@@ -79,11 +87,11 @@ def check(root) -> list:
     else:
         results.append((WARN, "lab-kit init", "まだです。`uv run lab-kit init` を実行してください"))
 
-    if (root / ".claude" / "skills" / "decision-log" / "SKILL.md").exists():
-        results.append((OK, "Skill", "decision-log があります"))
+    if (root / ".claude" / "skills" / "discussion-plan" / "SKILL.md").exists():
+        results.append((OK, "Skill", "discussion-plan があります"))
     else:
         results.append(
-            (WARN, "Skill", "decision-log がありません。`uv run lab-kit init` で入ります")
+            (WARN, "Skill", "discussion-plan がありません。`uv run lab-kit init` で入ります")
         )
 
     # まとめの更新を確認するフック
@@ -100,7 +108,7 @@ def check(root) -> list:
         except (ValueError, AttributeError):
             registered = False
     if registered and hook_file.exists():
-        results.append((OK, "まとめのフック", "issue のまとめの更新を確認します"))
+        results.append((OK, "まとめのフック", "Discussion・issue のまとめの更新を確認します"))
     else:
         results.append(
             (

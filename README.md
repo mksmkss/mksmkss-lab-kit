@@ -2,7 +2,7 @@
 
 研究用の共通道具と Claude Code の Skill を、**既存のプロジェクトを壊さずに**入れるキット。
 
-- 決定の経緯を GitHub の issue に残す
+- 決定の経緯を GitHub の Discussion に残す(実装に移したら issue)
 - データを保存するとき、元データ・作成者・処理内容を `*_metadata.yaml` に残す
 - 既存の Jupyter ノートブックを marimo に変換する
 - 日本語が化けない plotly、データの系譜図、MPS / CUDA / CPU の自動選択
@@ -56,12 +56,12 @@ Claude Code に「この種類の作業は、こうやって進める」と教�
 
 | 種類 | 名前 | 内容 |
 |---|---|---|
-| Skill | `decision-log` | 1テーマ = 1 issue。本文に現時点のまとめ(決まった型)、コメントに決定の記録(D1, D2…)。先生との相談の記録にも使う |
+| Skill | `discussion-plan` | 1テーマ = 1 Discussion。本文に現時点のまとめ(決まった型)、コメントに決定の記録(D1, D2…)。方針が固まったら issue に移す。先生との相談の記録にも使う |
 | Skill | `explain-results` | 結果の説明の型(何をしたくて → 計算 → 値 → 意味) |
 | Skill | `result-graphs` | 結果を plotly の図にして残す |
 | Skill | `research-direction` | 次に何を試すかを、数値の根拠から決める進め方。目的と比較の基準は、各人の `docs/research-direction.md` に書く(無ければ質問して作る) |
 | Skill | `lab-adopt` | 既存コードを調べ、移行案を出し、承認された分だけ書き換える |
-| フック | `summary_guard` | issue にコメントしたら、本文のまとめを直すまで Claude のターンを終わらせない(`.claude/settings.json` に登録) |
+| フック | `summary_guard` | issue・Discussion にコメントしたら、本文のまとめを直すまで Claude のターンを終わらせない(`.claude/settings.json` に登録) |
 | Python | `lab_kit` | メタ情報つき保存・読込・系譜、`project_root` / `data_path` / `results_path`、`get_device`、`lab_kit.viz`(日本語フォント、PNG 保存) |
 | コマンド | `lab-kit` | `init` `update` `labels` `doctor` `to-marimo` `lineage` |
 | 雛形 | — | `CLAUDE.md` と `.gitignore` のブロック、`.env.example`、marimo テンプレート、`data/` `results/` |
@@ -70,7 +70,7 @@ Skill どうしの関係:
 
 ```mermaid
 flowchart LR
-    A["decision-log<br>考えと決定を issue に残す"] --> B["実装・実験"]
+    A["discussion-plan<br>考えと決定を Discussion に残す"] --> B["実装・実験"]
     B --> C["result-graphs<br>結果を図にして残す"]
     C --> D["explain-results<br>結果を説明する"]
     D --> R["research-direction<br>次の手を根拠から決める"]
@@ -78,13 +78,13 @@ flowchart LR
     L["lab-adopt<br>既存コードを移行する<br>(導入時に1回)"]
 ```
 
-`decision-log` の issue は、ラベルで段階を表す。
+`discussion-plan` は、考えている間は Discussion、実装に移るときは issue に残す。
 
 ```mermaid
 flowchart LR
-    I["idea<br>考え中"] -->|"変更内容と検証計画を本文に足す"| D["decided<br>方針が固まった"]
-    D -->|"作業を始める"| G["doing<br>実装・実験中"]
-    G -->|"結果を書いて close"| X["done<br>完了"]
+    D["Discussion<br>考え中・方針の整理"] -->|"方針が固まる"| I["issue<br>実装・検証の計画"]
+    I -->|"作業を始める"| G["doing"]
+    G -->|"結果を書いて close"| X["done"]
 ```
 
 決定が出るたびに、コメントに D1, D2… を追記し、本文を最新にする。
@@ -112,7 +112,7 @@ uv run lab-kit doctor                                       # 環境を確認
 uv run lab-kit labels --kinds default                       # GitHub のラベルを作る(gh のログインが必要)
 ```
 
-前提は、Python 3.10 以上、[uv](https://docs.astral.sh/uv/)、git。`decision-log` を使うなら、[gh](https://cli.github.com/) にログインしておく(`gh auth login`)。
+前提は、Python 3.10 以上、[uv](https://docs.astral.sh/uv/)、git。`discussion-plan` を使うなら、[gh](https://cli.github.com/) にログインしておく(`gh auth login`)。
 
 プロジェクトに `uv add` したくなければ、`uvx --from git+https://github.com/mksmkss/mksmkss-lab-kit lab-kit init` で、`init` だけ実行できる(Python の `lab_kit` は使えない)。
 
@@ -141,9 +141,9 @@ uv run lab-kit update               # 手元で編集していないファイル
 
 | 項目 | 導入前 | 導入後 |
 |---|---|---|
-| 決定の記録 | 頭の中、チャット、メモに散らばる | テーマごとの issue に、背景・根拠つきで時系列に残る |
-| 現状の把握 | 過去の会話を読み返す | issue の本文を読む |
-| 先生との相談 | 口頭、または自分のメモ | 相談ごとの issue に、指摘・決定・TODO が残る |
+| 決定の記録 | 頭の中、チャット、メモに散らばる | テーマごとの Discussion に、背景・根拠つきで時系列に残る |
+| 現状の把握 | 過去の会話を読み返す | Discussion の本文を読む |
+| 先生との相談 | 口頭、または自分のメモ | 相談ごとの Discussion に、指摘・決定・TODO が残る |
 | ノートブック | `.ipynb`(差分が読みにくく、実行順で結果が変わる) | marimo の `.py`(差分が読め、順序に依存しない) |
 | データの来歴 | 「このファイルはどこから?」が分からなくなる | `*_metadata.yaml` に残り、系譜図にできる |
 | パス | `/Users/...` の直書き、`sys.path.append` | `project_root()` `data_path()`。別の PC でも動く |
@@ -156,11 +156,11 @@ uv run lab-kit update               # 手元で編集していないファイル
 
 | やりたいこと | 頼み方の例 |
 |---|---|
-| 考え中のことを残す | 「この実験の論点を整理して、issue に残して」 |
+| 考え中のことを残す | 「この実験の論点を整理して、Discussion に残して」 |
 | 決まったことを残す | 「いま決めた α の設定を、理由つきで記録して」 |
 | 実装に入る | 「方針が固まったので、AsIs / ToBe をまとめて、実装段階にして」 |
-| 作業を始める・終える | 「この issue を作業中にして」「完了にして閉じて」 |
-| 先生との相談 | 「明日の相談の issue を作って。論点は…」「相談の結果を記録して。先生の指摘は…」 |
+| 作業を始める・終える | 「この issue を作業中にして」「完了にして閉じて」(実装に移した issue) |
+| 先生との相談 | 「明日の相談の Discussion を作って。論点は…」「相談の結果を記録して。先生の指摘は…」 |
 | 結果を説明してもらう | 「この値は何?」 |
 | 結果を図にして残す | 「この結果をグラフにして残して」 |
 | 次に何を試すか決める | 「research-direction で、次に試すことを決めて」 |
@@ -203,22 +203,22 @@ device = get_device()                        # "mps" > "cuda" > "cpu"
 |---|---|
 | `lab-kit init [--dry-run] [--agents] [--dir DIR]` | Skill、ブロック、雛形を入れる。`--agents` は `.agents/skills/` にもリンクを作る |
 | `lab-kit update [--dry-run]` | 入れたものを最新にする |
-| `lab-kit labels [--kinds default\|名前,名前] [--repo OWNER/REPO] [--dry-run]` | `decision-log` 用のラベルを作る(無いものだけ) |
+| `lab-kit labels [--kinds default\|名前,名前] [--repo OWNER/REPO] [--dry-run]` | 実装 issue 用のラベル(`doing` `done`、種類)を作る(無いものだけ) |
 | `lab-kit doctor` | Python、git、uv、gh、公開範囲、marimo 公式 Skill などを確認する |
 | `lab-kit to-marimo [PATH ...] [--dry-run] [--no-check]` | `.ipynb` を marimo に変換する |
 | `lab-kit lineage [--dir DIR] [--out DIR] [--quiet]` | `*_metadata.yaml` から系譜図(Mermaid)を `docs/data_lineage/` に出す |
 
-## issue の使い方(GitHub が初めての人向け)
+## Discussion と issue の使い方(GitHub が初めての人向け)
 
-**issue** は、話題ごとに1ページ作れる記録用のページ。上に**本文**、下に時系列の**コメント**が並ぶ。ここでは、1つの研究テーマを1つの issue にする。
+**Discussion** は、話題ごとに1ページ作れる記録用のページ。上に**本文**、下に時系列の**コメント**が並ぶ。ここでは、1つの研究テーマを1つの Discussion にする。方針が固まって実装に移るときは、**issue** を作り、Discussion にリンクを残す。
 
 | 場所 | 内容 | 読み方 |
 |---|---|---|
 | 本文 | いまの結論(現状、方針、AsIs / ToBe、検証計画、決定の一覧、未解決の論点) | まず本文だけ読めば、今どうなっているか分かる。決定が出るたびに更新される |
 | コメント | 決定の記録(D1, D2…)、経過、失敗 | 上から読めば経緯が分かる。書き換えず、追記だけする |
-| ラベル | 段階(`idea` `decided` `doing` `done`)、種類 | 一覧で段階が分かる |
+| カテゴリ | 考え中は `Ideas`、相談は `General` など | 一覧で種類が分かる |
 
-ブラウザでリポジトリを開き、上のタブ **Issues** を押すと見られる。検索欄に `label:doing` と入れると、絞り込める。閉じたものは「Closed」にある。
+ブラウザでリポジトリを開き、上のタブ **Discussions** を押すと見られる(リポジトリの設定で有効にする。`gh repo edit --enable-discussions`)。実装に移した issue は、タブ **Issues** にある。
 
 決定の記録は、次の項目でできている。迷ったら「決定」と「背景」だけ読めばよい。
 
@@ -239,9 +239,9 @@ device = get_device()                        # "mps" > "cuda" > "cpu"
 3. 試して使えなかったことも残す。
 4. 確認していないことは「未確認」と書く。事実と推測を分ける。
 5. 元データの内容や個人情報は書かない。
-6. コミットメッセージに `Refs #12` と書くと、issue #12 とコードが結びつく。
+6. 実装に移したら issue を作り、コミットメッセージに `Refs #12` と書く。issue #12 とコードが結びつく。
 
-**先生との相談**は、テーマとは別に、`meeting` ラベルの issue にする。相談の前に「相談したいこと」を書き、相談の後に、先生の指摘・自分の理解・決まったこと・TODO を書く。先生の発言と自分の解釈は分ける。方針に関わる決定は、テーマの issue にも決定の記録として書く。公開リポジトリでは作らない(Skill が止める)。
+**先生との相談**は、テーマとは別に、カテゴリ `General` の Discussion にする。相談の前に「相談したいこと」を書き、相談の後に、先生の指摘・自分の理解・決まったこと・TODO を書く。先生の発言と自分の解釈は分ける。方針に関わる決定は、テーマの Discussion にも決定の記録として書く。公開リポジトリでは作らない(Skill が止める)。
 
 ## 推奨するフォルダ構成
 

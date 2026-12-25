@@ -13,7 +13,7 @@ def completed(stdout="", returncode=0, stderr=""):
 
 def test_wanted_labels_default_and_kinds():
     names = [n for n, _, _ in labels.wanted_labels(None)]
-    assert names == ["idea", "decided", "doing", "done", "meeting"]
+    assert names == ["doing", "done"]
     names = [n for n, _, _ in labels.wanted_labels("default")]
     assert names[-4:] == ["experiment", "method", "data", "analysis"]
     custom = labels.wanted_labels("model, eval")
@@ -26,7 +26,7 @@ def test_labels_creates_only_missing(monkeypatch, capsys):
     def fake_gh(args):
         calls.append(args)
         if args[:2] == ["api", "repos/{owner}/{repo}/labels?per_page=100"]:
-            return completed("idea\nDone\n")
+            return completed("bug\nDone\n")
         return completed()
 
     monkeypatch.setattr(labels.shutil, "which", lambda name: "/usr/bin/gh")
@@ -34,7 +34,7 @@ def test_labels_creates_only_missing(monkeypatch, capsys):
     assert labels.run() == 0
 
     created = [c[5].removeprefix("name=") for c in calls if c[:3] == ["api", "-X", "POST"]]
-    assert created == ["decided", "doing", "meeting"]  # idea と done(大文字小文字無視)は既にある
+    assert created == ["doing"]  # done(大文字小文字無視)は既にある
     assert "既にある" in capsys.readouterr().out
 
 
@@ -88,7 +88,7 @@ def test_doctor_warns_on_public_repo(tmp_path, monkeypatch):
     monkeypatch.setattr(doctor, "_run", fake_run)
     github = [r for r in doctor.check(tmp_path) if r[1] == "GitHub"][0]
     assert github[0] == doctor.WARN
-    assert "meeting" in github[2]
+    assert "相談の記録" in github[2]
 
 
 def test_lineage_main_writes_mermaid(tmp_path):
@@ -117,7 +117,7 @@ def test_cli_init_and_update_end_to_end(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         main(["init", "--dir", str(tmp_path)])
     assert e.value.code == 0
-    assert (tmp_path / ".claude" / "skills" / "decision-log" / "SKILL.md").exists()
+    assert (tmp_path / ".claude" / "skills" / "discussion-plan" / "SKILL.md").exists()
 
     with pytest.raises(SystemExit) as e:
         main(["update", "--dir", str(tmp_path), "--dry-run"])
