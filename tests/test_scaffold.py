@@ -264,18 +264,18 @@ def test_mcp_is_not_created_without_arxiv(project):
 def test_init_arxiv_merges_and_is_idempotent(project):
     other = {"command": "echo"}
     (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"o": other}}), encoding="utf-8")
-    scaffold.run(project, mode="init", arxiv=True)
-    assert _mcp(project) == {"o": other, "arxiv": scaffold.ARXIV_ENTRY}
+    scaffold.run(project, mode="init", mcp=("arxiv",))
+    assert _mcp(project) == {"o": other, "arxiv": scaffold.MCP_SERVERS["arxiv"]}
     before = tree_hashes(project)
-    scaffold.run(project, mode="init", arxiv=True)
+    scaffold.run(project, mode="init", mcp=("arxiv",))
     scaffold.run(project, mode="update")
     assert tree_hashes(project) == before
 
 
 def test_update_refreshes_only_unedited_arxiv_entry(project, monkeypatch):
-    scaffold.run(project, mode="init", arxiv=True)
-    newer = {**scaffold.ARXIV_ENTRY, "args": ["-c", "newer"]}
-    monkeypatch.setattr(scaffold, "ARXIV_ENTRY", newer)
+    scaffold.run(project, mode="init", mcp=("arxiv",))
+    newer = {**scaffold.MCP_SERVERS["arxiv"], "args": ["-c", "newer"]}
+    monkeypatch.setitem(scaffold.MCP_SERVERS, "arxiv", newer)
     scaffold.run(project, mode="update")
     assert _mcp(project)["arxiv"] == newer
 
@@ -287,7 +287,24 @@ def test_update_refreshes_only_unedited_arxiv_entry(project, monkeypatch):
 
 
 def test_update_does_not_restore_removed_arxiv_entry(project):
-    scaffold.run(project, mode="init", arxiv=True)
+    scaffold.run(project, mode="init", mcp=("arxiv",))
     (project / ".mcp.json").write_text('{"mcpServers": {}}', encoding="utf-8")
     scaffold.run(project, mode="update")
     assert _mcp(project) == {}
+
+
+def test_paper_search_denies_scihub_tools(project):
+    scaffold.run(project, mode="init", mcp=("arxiv", "paper-search"))
+    assert set(_mcp(project)) == {"arxiv", "paper-search"}
+    assert _settings(project)["permissions"]["deny"] == scaffold.MCP_DENY["paper-search"]
+    before = tree_hashes(project)
+    scaffold.run(project, mode="init", mcp=("arxiv", "paper-search"))
+    scaffold.run(project, mode="update")
+    assert tree_hashes(project) == before
+
+
+def test_paper_search_is_not_added_when_deny_cannot_be_written(project):
+    (project / ".claude").mkdir()
+    (project / ".claude" / "settings.json").write_text("{not json", encoding="utf-8")
+    scaffold.run(project, mode="init", mcp=("paper-search",))
+    assert not (project / ".mcp.json").exists()
